@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dynamic Form with Captcha</title>
+    <style>
+       body {
+    font-family: Arial;
+    text-align: center;
+    margin-top: 80px;
+    background-color: yellow;
+}
+
+        input {
+            padding: 8px;
+            margin: 10px;
+            width: 200px;
+        }
+
+        button {
+            padding: 8px 15px;
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .captcha-box {
+            font-weight: bold;
+            margin-top: 15px;
+            font-size: 18px;
+            letter-spacing: 3px;
+        }
+        #flower-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.flower {
+    position: absolute;
+    top: -50px;
+    font-size: 24px;
+    animation: fall linear forwards;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+        .footer {
+    margin-top: 50px;
+    padding: 15px 0;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
+}
+        
+    </style>
+</head>
+<body>
+
+    <h2>Simple Dynamic Form</h2>
+
+    <form id="myForm">
+        <!-- Initial Inputs -->
+        <div>
+            <input type="text" id="input1" placeholder="Enter first value" required>
+        </div>
+
+        <div>
+            <input type="text" id="input2" placeholder="Enter second value" required>
+        </div>
+
+        <!-- New Field (Hidden Initially) -->
+        <div id="newFieldContainer" class="hidden">
+            
+            <div class="captcha-box" id="captchaText"></div>
+
+            <input type="text" id="captchaInput" placeholder="Enter captcha">
+        </div>
+
+        <button type="submit">Submit</button>
+    </form>
+
+<script>
+    function startFlowerAnimation() {
+    const container = document.getElementById("flower-container");
+
+    for (let i = 0; i < 25; i++) {
+        const flower = document.createElement("div");
+        flower.classList.add("flower");
+
+        flower.innerHTML = "🌸";   
+
+        flower.style.left = Math.random() * 100 + "vw";
+        flower.style.animationDuration = (Math.random() * 3 + 2) + "s";
+        flower.style.fontSize = (Math.random() * 20 + 20) + "px";
+
+        container.appendChild(flower);
+
+        setTimeout(() => {
+            flower.remove();
+        }, 5000);
+    }
+}
+    const form = document.getElementById("myForm");
+    const newFieldContainer = document.getElementById("newFieldContainer");
+    const captchaText = document.getElementById("captchaText");
+    const captchaInput = document.getElementById("captchaInput");
+
+    let isSecondStep = false;
+    let generatedCaptcha = "";
+
+    function generateCaptcha() {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        let captcha = "";
+        for (let i = 0; i < 5; i++) {
+            captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return captcha;
+    }
+
+    form.addEventListener("submit", function(e) {
+        e.preventDefault(); // Prevent page reload
+
+        if (!isSecondStep) {
+            // First Submit
+            isSecondStep = true;
+
+            newFieldContainer.classList.remove("hidden");
+
+            generatedCaptcha = generateCaptcha();
+            captchaText.textContent = "Captcha: " + generatedCaptcha;
+
+        } else {
+            // Second Submit
+            if (captchaInput.value === generatedCaptcha) {
+                alert("Submitted successfully");
+                startFlowerAnimation();
+            } else {
+                alert("Invalid captcha");
+            }
+        }
+    });
+</script>
+<footer class="footer">
+
+    Created by Varun Holla K © 2026
+</footer>
+<div id="flower-container"></div>
+</body>
+</html>
